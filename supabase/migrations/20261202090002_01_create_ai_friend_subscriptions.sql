@@ -48,15 +48,14 @@ ALTER TABLE public.ai_friend_subscriptions
   ALTER COLUMN phone_hash SET NOT NULL,
   ALTER COLUMN updated_at SET NOT NULL;
 
-CREATE INDEX IF NOT EXISTS idx_ai_friend_subscriptions_user_created
+CREATE INDEX IF NOT EXISTS idx_ai_friend_subscriptions_user
   ON public.ai_friend_subscriptions(user_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_ai_friend_subscriptions_phone_trial
-  ON public.ai_friend_subscriptions(phone_hash, plan_id)
-  WHERE plan_id = 'FREE_TRIAL_1D';
-CREATE UNIQUE INDEX IF NOT EXISTS idx_ai_friend_subscriptions_razorpay_order
+CREATE INDEX IF NOT EXISTS idx_ai_friend_subscriptions_active
+  ON public.ai_friend_subscriptions(user_id, status, expires_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ai_friend_razorpay_order
   ON public.ai_friend_subscriptions(razorpay_order_id)
   WHERE razorpay_order_id IS NOT NULL;
-CREATE UNIQUE INDEX IF NOT EXISTS idx_ai_friend_subscriptions_razorpay_payment
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ai_friend_razorpay_payment
   ON public.ai_friend_subscriptions(razorpay_payment_id)
   WHERE razorpay_payment_id IS NOT NULL;
 
