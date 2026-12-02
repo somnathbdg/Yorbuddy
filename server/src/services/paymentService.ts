@@ -10,7 +10,21 @@ import { completeWhitestarSandboxOrder, createWhitestarSandboxOrder, isWhitestar
 // ========== Razorpay Client ==========
 let razorpayInstance: any = null;
 
+function assertRazorpayMode(): void {
+  if (env.PAYMENT_ENVIRONMENT === 'test' && !env.RAZORPAY_KEY_ID.startsWith('rzp_test_')) {
+    const err = new Error('Razorpay TEST mode requires an rzp_test_ key. Configure TEST credentials before accepting payments.');
+    (err as any).statusCode = 503;
+    throw err;
+  }
+  if (env.NODE_ENV === 'production' && env.PAYMENT_ENVIRONMENT === 'production' && env.RAZORPAY_KEY_ID.startsWith('rzp_test_')) {
+    const err = new Error('A Razorpay TEST key cannot be used in production payment mode.');
+    (err as any).statusCode = 503;
+    throw err;
+  }
+}
+
 function getRazorpay(): any {
+  assertRazorpayMode();
   if (razorpayInstance) {
     return razorpayInstance;
   }
@@ -44,6 +58,7 @@ const verifyPaymentSchema = z.object({
 // ========== Helper Functions ==========
 
 function verifyRazorpaySignature(orderId: string, paymentId: string, signature: string): boolean {
+  assertRazorpayMode();
   if (!env.RAZORPAY_KEY_SECRET) {
     const err = new Error('Razorpay Key Secret not configured.');
     (err as any).statusCode = 503;
