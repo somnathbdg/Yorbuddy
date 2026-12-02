@@ -2,7 +2,7 @@ import { Router, Request, Response, NextFunction } from 'express';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { authenticate, requireActiveUser } from '../middleware/auth.js';
-import { BadRequest } from '../middleware/errorHandler.js';
+import { BadRequest, Forbidden } from '../middleware/errorHandler.js';
 import { sendAiFriendMessage, AiFriendMessage, AiFriendPersonality, confirmAiFriendAdultStatus, getAiFriendChatHistory, saveAiFriendExchange } from '../services/aiFriendService.js';
 import { createAiFriendPaymentOrder, getAiFriendSubscriptionStatus, startAiFriendFreeTrial, verifyAiFriendPayment } from '../services/aiFriendSubscriptionService.js';
 
@@ -98,6 +98,8 @@ router.get('/history/:personality', authenticate, requireActiveUser, async (req:
   try {
     const parsed = personalitySchema.safeParse(req.params.personality);
     if (!parsed.success) throw BadRequest('Choose a valid AI Friend personality.');
+    const access = await getAiFriendSubscriptionStatus(req.user!.id);
+    if (!access.can_chat) throw Forbidden('Complete verification, confirm 18+, and activate an AI Friend plan to access chat history.');
     const messages = await getAiFriendChatHistory(req.user!.id, parsed.data, 100);
     res.status(200).json({ data: { personality: parsed.data, messages } });
   } catch (error) { next(error); }
