@@ -21,9 +21,9 @@ END
 $preflight$;
 
 -- Intentionally independent of status: failed/expired trials cannot be retried.
-CREATE UNIQUE INDEX IF NOT EXISTS idx_ai_friend_subscriptions_one_trial_per_user
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ai_friend_trial_once_per_user
   ON public.ai_friend_subscriptions(user_id)
   WHERE plan_id='FREE_TRIAL_1D';
-CREATE UNIQUE INDEX IF NOT EXISTS idx_ai_friend_subscriptions_one_trial_per_identity
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ai_friend_trial_once_per_phone
   ON public.ai_friend_subscriptions(phone_hash)
   WHERE plan_id='FREE_TRIAL_1D';
