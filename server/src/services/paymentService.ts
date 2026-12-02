@@ -75,6 +75,11 @@ function verifyWebhookSignature(rawBody: string, signature: string): boolean {
 
 export async function createOrder(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
+  if (env.PAYMENT_ENVIRONMENT === 'test' && isWhitestarSandboxEnabled()) {
+    const err = new Error('Disable WhitestarPay Sandbox when PAYMENT_ENVIRONMENT is test; Staging must use Razorpay TEST only.');
+    (err as any).statusCode = 503;
+    throw err;
+  }
     const input = createOrderSchema.parse(req.body);
     const userId = req.user!.id;
     const supabase = getSupabase();
@@ -231,6 +236,11 @@ export async function createOrder(req: Request, res: Response, next: NextFunctio
 
 export async function verifyPayment(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
+  if (env.PAYMENT_ENVIRONMENT === 'test' && isWhitestarSandboxEnabled()) {
+    const err = new Error('Disable WhitestarPay Sandbox when PAYMENT_ENVIRONMENT is test; Staging must use Razorpay TEST only.');
+    (err as any).statusCode = 503;
+    throw err;
+  }
     const input = verifyPaymentSchema.parse(req.body);
     const userId = req.user!.id;
     const supabase = getSupabase();
