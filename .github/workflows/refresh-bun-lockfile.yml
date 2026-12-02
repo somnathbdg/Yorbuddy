@@ -1,0 +1,41 @@
+name: Refresh Bun lockfile
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-and-validate:
+    if: github.event.pull_request.head.ref == 'integration/staging-reconciliation'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Regenerate lockfile
+        run: bun install
+      - name: Verify frozen lockfile
+        run: bun install --frozen-lockfile
+      - name: Frontend lint and production build
+        run: |
+          bun run lint
+          bun run build
+      - name: Commit regenerated lockfile
+        run: |
+          if ! git diff --quiet -- bun.lock; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add bun.lock
+            git commit -m "chore: regenerate Bun 1.4.5 lockfile"
+            git push origin HEAD:${{ github.event.pull_request.head.ref }}
+          else
+            echo "bun.lock is already up to date"
+          fi

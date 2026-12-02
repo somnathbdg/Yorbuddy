@@ -1,9 +1,9 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
-import { authenticate } from '../middleware/auth.js';
-import { BadRequest } from '../middleware/errorHandler.js';
-import { sendAiFriendMessage, AiFriendMessage, confirmAiFriendAdultStatus } from '../services/aiFriendService.js';
+import { authenticate, requireActiveUser } from '../middleware/auth.js';
+import { BadRequest, Forbidden } from '../middleware/errorHandler.js';
+import { sendAiFriendMessage, AiFriendMessage, AiFriendPersonality, confirmAiFriendAdultStatus, getAiFriendChatHistory, saveAiFriendExchange } from '../services/aiFriendService.js';
 import { createAiFriendPaymentOrder, getAiFriendSubscriptionStatus, startAiFriendFreeTrial, verifyAiFriendPayment } from '../services/aiFriendSubscriptionService.js';
 
 const router = Router();
@@ -40,12 +40,10 @@ const paymentSchema = z.object({
 
 const planSchema = z.object({ plan_id: z.enum(['DAY_1', 'WEEK_1', 'MONTH_1']) }).strict();
 
+const personalitySchema = z.enum(['friend', 'listener', 'motivator', 'funny', 'mentor']);
 const chatSchema = z.object({
   message: z.string().trim().min(1).max(1500),
-  history: z.array(z.object({
-    role: z.enum(['user', 'model']),
-    text: z.string().min(1).max(1200),
-  }).strict()).max(8).optional().default([]),
+  personality: personalitySchema.optional().default('friend'),
 }).strict();
 
 router.post('/adult-confirmation', authenticate, async (req: Request, res: Response, next: NextFunction) => {
@@ -96,15 +94,25 @@ router.post('/subscription/verify', authenticate, async (req: Request, res: Resp
   } catch (error) { next(error); }
 });
 
-router.post('/chat', authenticate, aiFriendMinuteLimiter, aiFriendDailyLimiter, async (req: Request, res: Response, next: NextFunction) => {
+router.get('/history/:personality', authenticate, requireActiveUser, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const parsed = personalitySchema.safeParse(req.params.personality);
+    if (!parsed.success) throw BadRequest('Choose a valid AI Friend personality.');
+    const access = await getAiFriendSubscriptionStatus(req.user!.id);
+    if (!access.can_chat) throw Forbidden('Complete verification, confirm 18+, and activate an AI Friend plan to access chat history.');
+    const messages = await getAiFriendChatHistory(req.user!.id, parsed.data, 100);
+    res.status(200).json({ data: { personality: parsed.data, messages } });
+  } catch (error) { next(error); }
+});
+
+router.post('/chat', authenticate, requireActiveUser, aiFriendMinuteLimiter, aiFriendDailyLimiter, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const parsed = chatSchema.safeParse(req.body);
-    if (!parsed.success) throw BadRequest('Enter a message of up to 1,500 characters and up to 8 history messages.');
-    const reply = await sendAiFriendMessage(
-      req.user!.id,
-      parsed.data.history as AiFriendMessage[],
-      parsed.data.message
-    );
+    if (!parsed.success) throw BadRequest('Enter a message of up to 1,500 characters and choose a valid personality.');
+    const history = await getAiFriendChatHistory(req.user!.id, parsed.data.personality, 8);
+    const context: AiFriendMessage[] = history.map((item) => ({ role: item.role, text: item.text }));
+    const reply = await sendAiFriendMessage(req.user!.id, context, parsed.data.message, parsed.data.personality as AiFriendPersonality);
+    await saveAiFriendExchange(req.user!.id, parsed.data.personality, parsed.data.message, reply);
     res.status(200).json({ data: { reply } });
   } catch (error) {
     next(error);
