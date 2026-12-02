@@ -191,6 +191,11 @@ export async function assignFreeAccess(supabase: any, userId: string): Promise<v
 
 export async function createMembershipOrder(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
+  if (env.PAYMENT_ENVIRONMENT === 'test' && isWhitestarSandboxEnabled()) {
+    const err = new Error('Disable WhitestarPay Sandbox when PAYMENT_ENVIRONMENT is test; Staging must use Razorpay TEST only.');
+    (err as any).statusCode = 503;
+    throw err;
+  }
     const input = createOrderSchema.parse(req.body);
     const userId = req.user!.id;
     const supabase = getSupabase();
@@ -264,6 +269,11 @@ export async function createMembershipOrder(req: Request, res: Response, next: N
 
 export async function verifyMembershipPayment(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
+  if (env.PAYMENT_ENVIRONMENT === 'test' && isWhitestarSandboxEnabled()) {
+    const err = new Error('Disable WhitestarPay Sandbox when PAYMENT_ENVIRONMENT is test; Staging must use Razorpay TEST only.');
+    (err as any).statusCode = 503;
+    throw err;
+  }
     const input = verifySchema.parse(req.body);
     const userId = req.user!.id;
     const supabase = getSupabase();
