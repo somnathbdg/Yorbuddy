@@ -30,14 +30,14 @@ export const AiFriendSection: React.FC = () => {
 
   useEffect(() => {
     let cancelled = false;
-    if (!isAuthenticated) { setMessages([]); return; }
+    if (!isAuthenticated || !status?.can_chat) { setMessages([]); return; }
     void aiFriendService.getHistory(personality).then((history) => {
       if (!cancelled) setMessages(history);
     }).catch((err: any) => {
       if (!cancelled) setError(err?.response?.data?.error?.message || 'Unable to load saved AI Friend conversation.');
     });
     return () => { cancelled = true; };
-  }, [isAuthenticated, personality]);
+  }, [isAuthenticated, personality, status?.can_chat]);
 
   const openAccess = () => {
     if (!isAuthenticated) {
