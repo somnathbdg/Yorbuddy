@@ -2,6 +2,7 @@
 -- Deliberately does NOT rewrite users.phone; normalization conflicts stop safely.
 CREATE OR REPLACE FUNCTION public.yorbuddy_normalize_indian_phone(value TEXT)
 RETURNS TEXT LANGUAGE sql IMMUTABLE PARALLEL SAFE
+SET search_path = pg_catalog
 AS $function$
   SELECT CASE
     WHEN length(digits)=12 AND left(digits,2)='91' THEN right(digits,10)
