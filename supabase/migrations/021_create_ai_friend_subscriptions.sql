@@ -67,11 +67,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_ai_friend_subscriptions_razorpay_payment
   ON public.ai_friend_subscriptions(razorpay_payment_id)
   WHERE razorpay_payment_id IS NOT NULL;
 
-DROP TRIGGER IF EXISTS update_ai_friend_subscriptions_updated_at
-  ON public.ai_friend_subscriptions;
-CREATE TRIGGER update_ai_friend_subscriptions_updated_at
-  BEFORE UPDATE ON public.ai_friend_subscriptions
-  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+-- updated_at is supplied by the trusted application service. No trigger is
+-- installed here because the historical trigger-function definitions differ
+-- between environments and must be reconciled separately.
 
 COMMENT ON TABLE public.ai_friend_subscriptions IS
   'AI Friend trial and paid subscription entitlements; accessed by trusted backend service role.';
