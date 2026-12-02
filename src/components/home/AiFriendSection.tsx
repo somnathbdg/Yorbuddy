@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowRight, Bot, CheckCircle2, LockKeyhole, MessageCircle, ShieldCheck } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { membershipService } from '../../services/membership';
-import { aiFriendService, AiFriendMessage, AiFriendSubscriptionStatus } from '../../services/aiFriend';
+import { aiFriendService, AiFriendMessage, AiFriendPersonality, AiFriendSubscriptionStatus } from '../../services/aiFriend';
 
 export const AiFriendSection: React.FC = () => {
   const { isAuthenticated, setIsRegisterModalOpen, setRegisterStep, setAuthMode, setActiveTab } = useApp();
@@ -13,6 +13,7 @@ export const AiFriendSection: React.FC = () => {
   const [buying, setBuying] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [messages, setMessages] = useState<AiFriendMessage[]>([]);
+  const [personality, setPersonality] = useState<AiFriendPersonality>('friend');
   const [error, setError] = useState('');
 
   const refreshStatus = async () => {
@@ -26,6 +27,17 @@ export const AiFriendSection: React.FC = () => {
   useEffect(() => {
     void refreshStatus();
   }, [isAuthenticated]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!isAuthenticated) { setMessages([]); return; }
+    void aiFriendService.getHistory(personality).then((history) => {
+      if (!cancelled) setMessages(history);
+    }).catch((err: any) => {
+      if (!cancelled) setError(err?.response?.data?.error?.message || 'Unable to load saved AI Friend conversation.');
+    });
+    return () => { cancelled = true; };
+  }, [isAuthenticated, personality]);
 
   const openAccess = () => {
     if (!isAuthenticated) {
@@ -107,7 +119,7 @@ export const AiFriendSection: React.FC = () => {
     setMessages(next);
     setSending(true);
     try {
-      const reply = await aiFriendService.sendMessage(text, messages.slice(-8));
+      const reply = await aiFriendService.sendMessage(text, personality);
       setMessages([...next, { role: 'model', text: reply }]);
     } catch (err: any) {
       setError(err?.response?.data?.error?.message || 'AI Friend is temporarily unavailable. Please try again.');
@@ -160,6 +172,7 @@ export const AiFriendSection: React.FC = () => {
             <div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-pink-500 text-white"><Bot className="h-6 w-6" /></div><div><p className="font-bold text-white">AI Friend</p><p className="text-xs text-slate-400">AI companion · Platonic only</p></div></div>
             <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-[11px] font-semibold text-emerald-200">{canChat ? 'Active' : 'Preview'}</span>
           </div>
+          {canChat && <label className="mb-3 block text-xs font-semibold text-slate-300">Conversation style<select value={personality} onChange={(event) => setPersonality(event.target.value as AiFriendPersonality)} className="mt-1 block w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm text-white"><option value="friend">Dost — friendly</option><option value="listener">Listener — empathetic</option><option value="motivator">Motivator — encouraging</option><option value="funny">Funny — playful</option><option value="mentor">Mentor — practical advice</option></select></label>}
           <div className="mb-4 min-h-48 space-y-3 rounded-2xl bg-slate-950/60 p-4">
             {messages.length === 0 ? <><div className="max-w-[88%] rounded-2xl rounded-tl-sm bg-white/10 p-3 text-sm leading-6 text-slate-200">Hi! I’m YorBuddy AI Friend. I’m here for a friendly, respectful conversation. What’s on your mind today?</div><div className="ml-auto max-w-[88%] rounded-2xl rounded-tr-sm bg-blue-600/80 p-3 text-sm text-white">I’d like to talk about my day.</div>{!canChat && <p className="text-center text-[11px] text-slate-500">Illustrative preview — complete Email + Mobile OTP + KYC, confirm 18+, and activate a plan to chat.</p>}</> : messages.map((item, index) => <div key={index} className={item.role === 'user' ? 'ml-auto max-w-[88%] rounded-2xl rounded-tr-sm bg-blue-600/80 p-3 text-sm text-white' : 'max-w-[88%] rounded-2xl rounded-tl-sm bg-white/10 p-3 text-sm leading-6 text-slate-200'}>{item.text}</div>)}
             {sending && <p className="text-xs text-slate-400">AI Friend is typing…</p>}
