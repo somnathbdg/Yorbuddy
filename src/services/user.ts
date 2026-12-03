@@ -171,16 +171,6 @@ class UserService {
     return response.data;
   }
 
-  async requestPhoneCode(phone: string): Promise<{ message: string; dev_code?: string }> {
-    const response = await apiClient.post('/verification/phone/request', { phone });
-    return response.data;
-  }
-
-  async verifyPhone(code: string): Promise<{ message: string }> {
-    const response = await apiClient.post('/verification/phone/verify', { code });
-    return response.data;
-  }
-
   async uploadKycFile(file: File, kind: 'document' | 'selfie'): Promise<{ object_path: string; kind: string }> {
     const response = await apiClient.post(`/kyc/upload/${kind}`, file, {
       headers: { 'Content-Type': file.type },
