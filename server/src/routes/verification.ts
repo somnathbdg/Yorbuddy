@@ -2,8 +2,6 @@ import express, { Router } from 'express';
 import {
   requestEmailCode,
   verifyEmail,
-  requestPhoneCode,
-  verifyPhone,
   getMyVerificationStatus,
   submitKyc,
   getMyKycStatus,
@@ -44,15 +42,7 @@ router.post('/email/request', authenticate, requireActiveUser, verificationLimit
 // Verify email with the 6-digit code
 router.post('/email/verify', authenticate, requireActiveUser, verificationLimiter, verifyEmail);
 
-// ========== Phone Verification ==========
-
-// POST /api/verification/phone/request
-// Request a verification code to be sent to user's phone
-router.post('/phone/request', authenticate, requireActiveUser, verificationLimiter, requestPhoneCode);
-
-// POST /api/verification/phone/verify
-// Verify phone with the 6-digit code
-router.post('/phone/verify', authenticate, requireActiveUser, verificationLimiter, verifyPhone);
+// Phone OTP endpoints are intentionally not registered.
 
 // ========== KYC (Know Your Customer) ==========
 
