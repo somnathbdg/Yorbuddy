@@ -20,7 +20,7 @@ import { bookingService, Booking } from '../../services/booking';
 import { paymentService } from '../../services/payment';
 import { userService } from '../../services/user';
 import { KycStatus, VerificationStatus } from '../../types/database';
-import { EmailVerificationPanel, PhoneVerificationPanel, KycSubmissionPanel } from './VerificationPanel';
+import { EmailVerificationPanel, KycSubmissionPanel } from './VerificationPanel';
 
 export const UserDashboard: React.FC = () => {
   const {
@@ -300,7 +300,7 @@ export const UserDashboard: React.FC = () => {
                   )}
                 </span>
                 <p className="text-[10px] text-slate-500 mt-1">
-                  Email: {verificationStatus.email} | Phone: {verificationStatus.phone} | KYC: {verificationStatus.kyc}
+                  Email: {verificationStatus.email} | KYC: {verificationStatus.kyc}
                 </p>
               </>
             ) : (
@@ -324,9 +324,8 @@ export const UserDashboard: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <EmailVerificationPanel onStatusChange={fetchVerificationStatus} />
-            <PhoneVerificationPanel onStatusChange={fetchVerificationStatus} />
             <KycSubmissionPanel onStatusChange={fetchVerificationStatus} />
           </div>
         </div>
