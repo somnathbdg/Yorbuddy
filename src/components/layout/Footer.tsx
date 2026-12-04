@@ -2,12 +2,7 @@ import React from 'react';
 import {
   Users,
   ShieldCheck,
-  Heart,
   PhoneCall,
-  Mail,
-  MapPin,
-  ExternalLink,
-  ShieldAlert,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
@@ -15,17 +10,8 @@ export const Footer: React.FC = () => {
   const {
     setActiveTab,
     setIsSafetyReportModalOpen,
-    setIsRegisterModalOpen,
-    setRegisterStep,
-    setAuthMode,
     setLegalPageSlug,
   } = useApp();
-
-  const handleAdminPortal = () => {
-    setRegisterStep(1);
-    setAuthMode('admin');
-    setIsRegisterModalOpen(true);
-  };
 
   // Shared premium link styling for the footer columns (hover + focus states).
   // Kept colour-free so each link's hover colour is unambiguous (two competing
@@ -221,17 +207,6 @@ export const Footer: React.FC = () => {
         </div>
 
         <p className="mt-3 text-center text-xs text-slate-500">Legal operating entity, CIN and registered office details will be published after documentary verification.</p>
-
-        {/* Admin Portal — accessible but secondary */}
-        <div className="mt-8 pt-6 border-t border-slate-800 flex justify-center">
-          <button
-            onClick={handleAdminPortal}
-            className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-lg border border-slate-600 bg-slate-800/50 text-sm font-medium text-slate-300 transition-all hover:bg-slate-700 hover:border-slate-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 focus:ring-offset-slate-900"
-          >
-            <ShieldAlert className="w-4 h-4 text-amber-400" />
-            <span>Admin Portal</span>
-          </button>
-        </div>
       </div>
     </footer>
   );
