@@ -1,5 +1,29 @@
 import { getSupabase } from '../config/database.js';
 
+function assertSafeSeedEnvironment(): void {
+  const supabaseUrl = process.env.SUPABASE_URL || '';
+  const projectRef = (() => {
+    try { return new URL(supabaseUrl).hostname.split('.')[0]; }
+    catch { return ''; }
+  })();
+
+  // Never allow demo seed data to run against the production Supabase project,
+  // regardless of NODE_ENV or an accidental opt-in flag.
+  if (projectRef === 'qyibwqkaerupzfgunsor' || process.env.NODE_ENV === 'production') {
+    throw new Error('[SEED] Refusing to run demo Buddy seed against production.');
+  }
+
+  if (process.env.ALLOW_DEMO_BUDDY_SEED !== 'true') {
+    throw new Error('[SEED] Set ALLOW_DEMO_BUDDY_SEED=true explicitly for a disposable non-production database.');
+  }
+
+  if (!projectRef) {
+    throw new Error('[SEED] Could not identify SUPABASE_URL project. Refusing to seed.');
+  }
+
+  console.log(`[SEED] Non-production project confirmed: ${projectRef}`);
+}
+
 // Activity ID mapping: mock data uses act-1..act-10, database uses UUIDs
 // This will be populated at runtime
 let ACTIVITY_ID_MAP: Record<string, string> = {};
@@ -54,6 +78,7 @@ const BUDDY_SEED_DATA = [
  * Safe to run multiple times - uses upsert to avoid duplicates.
  */
 async function seedBuddies() {
+  assertSafeSeedEnvironment();
   const supabase = getSupabase();
 
   console.log('[SEED] Starting buddy seed...');
@@ -81,9 +106,10 @@ async function seedBuddies() {
     dob: b.dob,
     gender: b.gender,
     role: 'buddy',
-    is_active: true,
-    is_membership_paid: true,
-    membership_paid_at: '2026-03-01T10:00:00Z',
+    // Demo accounts must never be usable or represented as paid/verified users.
+    is_active: false,
+    is_membership_paid: false,
+    membership_paid_at: null,
   }));
 
   // Step 1: Upsert users (role=buddy) - idempotent by email
@@ -117,9 +143,9 @@ async function seedBuddies() {
       area: b.area,
       languages: b.languages,
       interests: b.interests,
-      is_phone_verified: true,
-      is_email_verified: true,
-      is_id_verified: true,
+      is_phone_verified: false,
+      is_email_verified: false,
+      is_id_verified: false,
     };
   });
 
@@ -154,7 +180,7 @@ async function seedBuddies() {
       verification_status: 'pending',
       total_earnings: b.reviews * b.rate * 1.5,
       profile_views: b.reviews * 12 + 250,
-      is_online: b.online,
+      is_online: false,
       response_time: b.responseTime,
       badge_text: b.badge,
       supported_activity_ids: mappedActivities,
@@ -173,55 +199,9 @@ async function seedBuddies() {
   }
   console.log(`[SEED] Upserted ${upsertedBuddyProfiles?.length || 0} buddy profiles`);
 
-  // Step 4: Create active membership records for each buddy
-  // Buddies must have active memberships to appear in Buddy Search (membership enforcement)
-  // First, delete existing membership records for these users to avoid duplicates
-  const userIds = Array.from(userMap.values());
-  const { error: deleteError } = await supabase
-    .from('memberships')
-    .delete()
-    .in('user_id', userIds);
-
-  if (deleteError) {
-    console.error('[SEED] Error deleting existing memberships:', deleteError);
-    throw deleteError;
-  }
-
-  const now = new Date();
-  const oneMonthLater = new Date(now);
-  oneMonthLater.setMonth(oneMonthLater.getMonth() + 1);
-
-  const seedMemberships = BUDDY_SEED_DATA.map(b => {
-    const email = `${b.name.toLowerCase().replace(/\s+/g, '.')}@yorbuddy.in`;
-    const userId = userMap.get(email);
-    return {
-      user_id: userId,
-      plan_id: 'MONTH_1',
-      amount: 199,
-      currency: 'INR',
-      razorpay_order_id: `order_buddy_${b.origId}_${now.getTime()}`,
-      razorpay_payment_id: `pay_buddy_${b.origId}_${now.getTime()}`,
-      razorpay_signature: `sig_buddy_${b.origId}_${now.getTime()}`,
-      status: 'success',
-      membership_start_date: now.toISOString(),
-      membership_expiry_date: oneMonthLater.toISOString(),
-    };
-  });
-
-  // Filter out any without user_id
-  const validMemberships = seedMemberships.filter(m => m.user_id);
-
-  if (validMemberships.length > 0) {
-    const { error: membershipError } = await supabase
-      .from('memberships')
-      .insert(validMemberships);
-
-    if (membershipError) {
-      console.error('[SEED] Error inserting memberships:', membershipError);
-      throw membershipError;
-    }
-    console.log(`[SEED] Inserted ${validMemberships.length} membership records`);
-  }
+  // Demo accounts do not represent paid customers. Do not create, delete,
+  // or fabricate membership/payment records. Real membership entitlements
+  // must only be created by the verified payment-confirmation flow.
 
   // Verify counts
   const { count: buddyCount } = await supabase
