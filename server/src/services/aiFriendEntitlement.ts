@@ -11,10 +11,10 @@ export type AiFriendPlanId = keyof typeof AI_FRIEND_PLANS;
 
 export function isAiFriendUserFullyVerified(
   email: string,
-  phone: string,
   kyc: string
 ): boolean {
-  return email === 'verified' && phone === 'verified' && kyc === 'approved';
+  // Mobile OTP is not part of YorBuddy's current verification policy.
+  return email === 'verified' && kyc === 'approved';
 }
 
 export function getAiFriendPlan(planId: string) {
