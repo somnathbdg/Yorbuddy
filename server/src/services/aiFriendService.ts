@@ -21,10 +21,10 @@ export async function getAiFriendVerification(userId: string) {
   if (error || !user) throw new AppError('Unable to verify account status.', 503, 'VERIFICATION_UNAVAILABLE');
   if (!user.is_active) throw Forbidden('Your account is inactive.');
 
-  // AI Friend follows the account's full YorBuddy verification gate:
-  // verified email + verified mobile OTP + approved KYC.
+  // AI Friend follows YorBuddy's current verification gate:
+  // verified email + approved KYC. Mobile OTP is intentionally disabled.
   const verification = await getUserVerificationStatus(supabase, userId);
-  const fullyVerified = isAiFriendUserFullyVerified(verification.email, verification.phone, verification.kyc);
+  const fullyVerified = isAiFriendUserFullyVerified(verification.email, verification.kyc);
 
   return {
     email: verification.email,
@@ -48,7 +48,7 @@ export async function confirmAiFriendAdultStatus(userId: string) {
 
 export async function sendAiFriendMessage(userId: string, history: AiFriendMessage[], message: string, personality: AiFriendPersonality = 'friend'): Promise<string> {
   const verification = await getAiFriendVerification(userId);
-  if (!verification.is_fully_verified) throw Forbidden('Verify your email, mobile number, and complete KYC approval to use AI Friend.');
+  if (!verification.is_fully_verified) throw Forbidden('Verify your email and complete KYC approval to use AI Friend.');
   if (!verification.adult_confirmed) throw Forbidden('Please confirm that you are 18 or older to use AI Friend.');
   const entitlement = await getAiFriendSubscriptionStatus(userId);
   if (!entitlement.can_chat) throw Forbidden('Your AI Friend access is inactive or expired. Start your free trial or choose a paid plan.');
