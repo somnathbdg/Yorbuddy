@@ -31,7 +31,7 @@ const plans: PricingPlan[] = [
     id: 'free-access-10d',
     name: 'Free Access',
     price: '₹0',
-    period: 'for 1 day',
+    period: 'for 10 days',
     badge: 'FREE',
     badgeColor: 'bg-green-100 text-green-700',
     features: [
