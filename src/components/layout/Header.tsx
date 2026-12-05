@@ -47,7 +47,6 @@ export const Header: React.FC = () => {
   } = useApp();
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -285,45 +284,6 @@ export const Header: React.FC = () => {
                   </button>
                 );
               })}
-              <div className="relative">
-                <button
-                  type="button"
-                  id="nav-link-more"
-                  aria-expanded={isMoreMenuOpen}
-                  onClick={() => setIsMoreMenuOpen((open) => !open)}
-                  className="nav-pill px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all duration-300"
-                >
-                  More <ChevronDown className="inline w-3.5 h-3.5 ml-1" />
-                </button>
-                {isMoreMenuOpen && (
-                  <div className="absolute right-0 top-full mt-2 z-50 w-72 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl grid grid-cols-2 gap-1">
-                    {[
-                      ['Privacy Policy', '/privacy'],
-                      ['Terms of Use', '/terms'],
-                      ['Refund & Cancellation', '/refund'],
-                      ['Safety Guidelines', '/safety'],
-                      ['About YorBuddy', '/about'],
-                      ['FAQ', '/faq'],
-                      ['Contact', '/contact'],
-                      ['Make Friends in India', '/make-friends-in-india'],
-                      ['Activity Buddies', '/activity-buddy'],
-                      ['Pune', '/pune'],
-                      ['Bengaluru', '/bengaluru'],
-                      ['Mumbai', '/mumbai'],
-                      ['Delhi NCR', '/delhi-ncr'],
-                    ].map(([label, href]) => (
-                      <a
-                        key={href}
-                        href={href}
-                        onClick={() => setIsMoreMenuOpen(false)}
-                        className="rounded-lg px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-700 transition-colors"
-                      >
-                        {label}
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </div>
             </nav>
           )}
 
@@ -686,30 +646,6 @@ export const Header: React.FC = () => {
                     >
                       {link.label}
                     </button>
-                  ))}
-                  {[
-                    ['Privacy Policy', '/privacy'],
-                    ['Terms of Use', '/terms'],
-                    ['Refund & Cancellation', '/refund'],
-                    ['Safety Guidelines', '/safety'],
-                    ['About YorBuddy', '/about'],
-                    ['FAQ', '/faq'],
-                    ['Contact', '/contact'],
-                    ['Make Friends in India', '/make-friends-in-india'],
-                    ['Activity Buddies', '/activity-buddy'],
-                    ['Pune', '/pune'],
-                    ['Bengaluru', '/bengaluru'],
-                    ['Mumbai', '/mumbai'],
-                    ['Delhi NCR', '/delhi-ncr'],
-                  ].map(([label, href]) => (
-                    <a
-                      key={href}
-                      href={href}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="text-left px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 bg-white/60 hover:bg-blue-50 hover:text-blue-700 transition-all"
-                    >
-                      {label}
-                    </a>
                   ))}
                 </div>
               )}
