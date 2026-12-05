@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import {
   getUserProfile,
   updateUserProfile,
@@ -6,8 +6,12 @@ import {
   updateBuddyProfile,
 } from '../services/userService.js';
 import { authenticate } from '../middleware/auth.js';
+import { uploadProfilePhoto } from '../services/profilePhotoService.js';
 
 const router = Router();
+
+/** Upload a profile picture (JPG, PNG or WEBP; max 5 MB). */
+router.post('/me/photo', authenticate, express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '5mb' }), uploadProfilePhoto);
 
 /**
  * GET /api/users/me
