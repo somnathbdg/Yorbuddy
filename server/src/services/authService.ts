@@ -128,29 +128,45 @@ export async function register(req: Request, res: Response, next: NextFunction):
       throw error;
     }
 
-    // Generate tokens
-    const accessToken = generateAccessToken({
-      userId: newUser.id,
-      email: newUser.email,
-      role: newUser.role,
-    });
-    const { token: refreshToken, tokenId } = generateRefreshToken(newUser.id);
+    // Complete session and membership setup as one compensatable operation.
+    // If any post-insert step fails, remove only records created for this user.
+    let tokenId: string | null = null;
+    try {
+      const accessToken = generateAccessToken({
+        userId: newUser.id,
+        email: newUser.email,
+        role: newUser.role,
+      });
+      const tokens = generateRefreshToken(newUser.id);
+      tokenId = tokens.tokenId;
 
-    // Store refresh token (7 days expiry)
-    const refreshExpires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-    await storeRefreshToken(newUser.id, tokenId, refreshExpires, req);
+      // Store refresh token (7 days expiry)
+      const refreshExpires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+      await storeRefreshToken(newUser.id, tokenId, refreshExpires, req);
 
-    // Auto-assign 10-day free access membership
-    await assignFreeAccess(supabase, newUser.id);
+      // Auto-assign 10-day free access membership
+      await assignFreeAccess(supabase, newUser.id);
 
-    res.status(201).json({
-      data: {
-        user: sanitizeUser(newUser),
-        accessToken,
-        refreshToken,
-      },
-      message: 'Registration successful. 10-day Free Access has been activated.',
-    });
+      res.status(201).json({
+        data: {
+          user: sanitizeUser(newUser),
+          accessToken,
+          refreshToken: tokens.token,
+        },
+        message: 'Registration successful. 10-day Free Access has been activated.',
+      });
+    } catch (registrationError) {
+      await compensateAiFriendRegistration({
+        userId: newUser.id,
+        tokenId,
+        deleteRefreshToken: async () => await supabase.from('refresh_tokens').delete()
+          .eq('user_id', newUser.id).eq('token_hash', tokenId),
+        deleteFreeAccess: async () => await supabase.from('memberships').delete()
+          .eq('user_id', newUser.id).eq('plan_id', 'FREE_ACCESS_10D'),
+        deleteUser: async () => await supabase.from('users').delete().eq('id', newUser.id),
+      });
+      throw registrationError;
+    }
   } catch (err) {
     next(err);
   }
