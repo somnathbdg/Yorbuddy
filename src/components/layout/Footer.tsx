@@ -60,7 +60,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* 4-column Footer grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12 pb-12 border-b border-slate-800">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 pb-12 border-b border-slate-800">
           {/* Brand Column */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center space-x-2.5">
@@ -94,26 +94,6 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2.5 text-sm text-slate-400">
               <li>
-                <button type="button" onClick={() => setActiveTab('find-buddy')} className={linkClass}>
-                  Find a Buddy
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => setActiveTab('become-buddy')} className={linkClass}>
-                  Become a Buddy
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => setActiveTab('how-it-works')} className={linkClass}>
-                  How It Works
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => setActiveTab('pricing')} className={linkClass}>
-                  Pricing
-                </button>
-              </li>
-              <li>
                 <button type="button" onClick={() => setActiveTab('user-dashboard')} className={linkClass}>
                   My Dashboard
                 </button>
@@ -126,34 +106,6 @@ export const Footer: React.FC = () => {
               <li><a href="/bengaluru" className={linkClass}>Bengaluru</a></li>
               <li><a href="/mumbai" className={linkClass}>Mumbai</a></li>
               <li><a href="/delhi-ncr" className={linkClass}>Delhi NCR</a></li>
-            </ul>
-          </div>
-
-          {/* Trust & Safety */}
-          <div>
-            <h4 className="text-sm font-bold uppercase tracking-wider text-slate-200 mb-4">
-              Trust & Safety
-            </h4>
-            <ul className="space-y-2.5 text-sm text-slate-400">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('safety')}
-                  className={linkClass}
-                >
-                  Safety Center
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('safety')}
-                  className={linkClass}
-                >
-                  Community Guidelines
-                </button>
-              </li>
-              <li><a href="/safety" className={linkClass}>Safety Guidelines</a></li>
             </ul>
           </div>
 
@@ -175,14 +127,6 @@ export const Footer: React.FC = () => {
                 </li>
               ))}
               <li><a href="/contact" className={linkClass}>Contact</a></li>
-              <li>
-                <a
-                  href="mailto:support@yorbuddy.com"
-                  className="inline-block rounded break-all text-left transition-colors hover:text-pink-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
-                >
-                  Contact: support@yorbuddy.com
-                </a>
-              </li>
             </ul>
           </div>
         </div>
