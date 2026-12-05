@@ -144,6 +144,15 @@ class UserService {
     return response.data.data;
   }
 
+  async uploadProfilePhoto(file: File): Promise<{ photo_url: string; object_path: string }> {
+    const response = await apiClient.post('/users/me/photo', file, {
+      headers: { 'Content-Type': file.type },
+      transformRequest: [(data) => data],
+      timeout: 60000,
+    });
+    return response.data.data;
+  }
+
   async getBuddyProfile() {
     const response = await apiClient.get('/users/me/buddy');
     return response.data.data;

@@ -62,6 +62,8 @@ export const UserDashboard: React.FC = () => {
   const [paySuccessId, setPaySuccessId] = useState<string | null>(null);
   const [isProfileEditing, setIsProfileEditing] = useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [profileSaveMessage, setProfileSaveMessage] = useState<string | null>(null);
   const [profileSaveError, setProfileSaveError] = useState<string | null>(null);
   const [profileForm, setProfileForm] = useState({
@@ -84,6 +86,39 @@ export const UserDashboard: React.FC = () => {
     });
   }, [currentUser, userProfile]);
   
+  const handleProfilePhotoSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      setProfileSaveError('Please choose a JPG, PNG or WEBP image.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setProfileSaveError('Image size must be 5 MB or less.');
+      return;
+    }
+
+    setIsUploadingPhoto(true);
+    setProfileSaveError(null);
+    setProfileSaveMessage(null);
+    const localPreview = URL.createObjectURL(file);
+    setPhotoPreviewUrl(localPreview);
+    try {
+      const uploaded = await userService.uploadProfilePhoto(file);
+      setProfileForm((previous) => ({ ...previous, photo_url: uploaded.photo_url }));
+      setProfileSaveMessage('Photo uploaded. Select Save Changes to apply it to your profile.');
+    } catch (error: any) {
+      URL.revokeObjectURL(localPreview);
+      setPhotoPreviewUrl(null);
+      setProfileSaveError(error.response?.data?.error?.message || 'Photo upload failed. Please try again.');
+    } finally {
+      setIsUploadingPhoto(false);
+    }
+  };
+
   const handleSaveProfile = async () => {
     setIsSavingProfile(true);
     setProfileSaveMessage(null);
@@ -351,15 +386,29 @@ export const UserDashboard: React.FC = () => {
               <label className="text-sm font-semibold text-slate-700">Area / Locality
                 <input value={profileForm.area} onChange={(e) => setProfileForm((p) => ({ ...p, area: e.target.value }))} maxLength={100} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-blue-500" />
               </label>
-              <label className="text-sm font-semibold text-slate-700 md:col-span-2">Profile Photo URL
-                <input type="url" value={profileForm.photo_url} onChange={(e) => setProfileForm((p) => ({ ...p, photo_url: e.target.value }))} placeholder="https://example.com/your-photo.jpg" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-blue-500" />
-                <span className="mt-1 block text-xs font-normal text-slate-500">Paste a publicly accessible image URL. Direct photo upload will be added after secure profile-photo storage is configured.</span>
-              </label>
+              <div className="md:col-span-2">
+                <span className="text-sm font-semibold text-slate-700">Profile Photo</span>
+                <div className="mt-2 flex flex-wrap items-center gap-4 rounded-2xl border border-dashed border-slate-300 p-4">
+                    <img
+                      src={photoPreviewUrl || profileForm.photo_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser?.full_name || 'User')}&background=eef2ff&color=4338ca`}
+                      alt="Profile photo preview"
+                      className="h-20 w-20 rounded-full border border-slate-200 object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <label className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-bold text-blue-700 hover:bg-blue-100 ${isUploadingPhoto ? 'pointer-events-none opacity-60' : ''}`}>
+                        {isUploadingPhoto ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+                        {isUploadingPhoto ? 'Uploading photo...' : 'Choose Photo'}
+                        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleProfilePhotoSelect} disabled={isUploadingPhoto} className="sr-only" />
+                      </label>
+                      <p className="mt-2 text-xs font-normal text-slate-500">JPG, PNG or WEBP • Maximum 5 MB. Your photo is uploaded securely to YorBuddy storage.</p>
+                    </div>
+                </div>
+              </div>
               <label className="text-sm font-semibold text-slate-700 md:col-span-2">About Me
                 <textarea value={profileForm.bio} onChange={(e) => setProfileForm((p) => ({ ...p, bio: e.target.value }))} maxLength={1000} rows={3} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-blue-500" />
               </label>
               <div className="md:col-span-2 flex justify-end">
-                <button type="button" disabled={isSavingProfile || !profileForm.full_name.trim()} onClick={handleSaveProfile} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
+                <button type="button" disabled={isSavingProfile || isUploadingPhoto || !profileForm.full_name.trim()} onClick={handleSaveProfile} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
                   {isSavingProfile ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                   {isSavingProfile ? 'Saving...' : 'Save Changes'}
                 </button>
