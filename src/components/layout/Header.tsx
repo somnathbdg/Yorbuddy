@@ -83,7 +83,7 @@ export const Header: React.FC = () => {
 
   const initials = (currentUser?.full_name || 'User')
     .trim()
-    .split(/\\s+/)
+    .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() || '')
