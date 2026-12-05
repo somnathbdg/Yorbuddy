@@ -489,6 +489,17 @@ export const Header: React.FC = () => {
                             onClick={() => {
                               setActiveTab('user-dashboard');
                               setIsProfileDropdownOpen(false);
+                              window.setTimeout(() => document.getElementById('my-profile-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+                            }}
+                            className="w-full text-left px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50/50 flex items-center space-x-2 transition-colors"
+                          >
+                            <UserCheck className="w-4 h-4 text-blue-500" />
+                            <span>My Profile</span>
+                          </button>
+                          <button
+                            onClick={() => {
+                              setActiveTab('user-dashboard');
+                              setIsProfileDropdownOpen(false);
                             }}
                             className="w-full text-left px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50/50 flex items-center space-x-2 transition-colors"
                           >
