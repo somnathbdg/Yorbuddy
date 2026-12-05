@@ -40,6 +40,7 @@ export const Header: React.FC = () => {
     activeRole,
     setActiveRole,
     setUserProfile,
+    userProfile,
     setAuthMode,
     apiMembership,
     fetchApiMembership,
@@ -62,24 +63,29 @@ export const Header: React.FC = () => {
     setHeaderPhotoFailed(false);
 
     if (isAuthenticated && currentUser?.id) {
-      userService.getProfile()
-        .then((profile) => {
-          if (cancelled) return;
-          setUserProfile(profile.profile as any);
-          setHeaderPhotoUrl(profile.profile?.photo_url || null);
-        })
-        .catch((error) => {
-          if (!cancelled) {
-            console.error('Failed to load header profile photo:', error);
-            setHeaderPhotoUrl(null);
-          }
-        });
+      // Prefer the shared profile state so saved photo changes appear immediately.
+      if (userProfile?.photo_url) {
+        setHeaderPhotoUrl(userProfile.photo_url);
+      } else {
+        userService.getProfile()
+          .then((profile) => {
+            if (cancelled) return;
+            setUserProfile(profile.profile as any);
+            setHeaderPhotoUrl(profile.profile?.photo_url || null);
+          })
+          .catch((error) => {
+            if (!cancelled) {
+              console.error('Failed to load header profile photo:', error);
+              setHeaderPhotoUrl(null);
+            }
+          });
+      }
     }
 
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, currentUser?.id, setUserProfile]);
+  }, [isAuthenticated, currentUser?.id, userProfile?.photo_url, setUserProfile]);
 
   const initials = (currentUser?.full_name || 'User')
     .trim()
@@ -484,6 +490,17 @@ export const Header: React.FC = () => {
                           >
                             <UserCheck className="w-4 h-4 text-slate-400" />
                             <span>My Dashboard</span>
+                          </button>
+                          <button
+                            onClick={() => {
+                              setActiveTab('user-dashboard');
+                              setIsProfileDropdownOpen(false);
+                              window.setTimeout(() => document.getElementById('my-profile-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+                            }}
+                            className="w-full text-left px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50/50 flex items-center space-x-2 transition-colors"
+                          >
+                            <UserCheck className="w-4 h-4 text-blue-500" />
+                            <span>My Profile</span>
                           </button>
                           <button
                             onClick={() => {
