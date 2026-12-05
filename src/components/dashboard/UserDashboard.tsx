@@ -14,6 +14,10 @@ import {
   ArrowRight,
   ExternalLink,
   Loader2,
+  Pencil,
+  Save,
+  X,
+  Camera,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { bookingService, Booking } from '../../services/booking';
@@ -25,7 +29,9 @@ import { EmailVerificationPanel, KycSubmissionPanel } from './VerificationPanel'
 export const UserDashboard: React.FC = () => {
   const {
     currentUser,
+    setCurrentUser,
     userProfile,
+    setUserProfile,
     membership,
     buddies,
     activities,
@@ -54,6 +60,57 @@ export const UserDashboard: React.FC = () => {
   const [payProcessingId, setPayProcessingId] = useState<string | null>(null);
   const [payErrorId, setPayErrorId] = useState<string | null>(null);
   const [paySuccessId, setPaySuccessId] = useState<string | null>(null);
+  const [isProfileEditing, setIsProfileEditing] = useState(false);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [profileSaveMessage, setProfileSaveMessage] = useState<string | null>(null);
+  const [profileSaveError, setProfileSaveError] = useState<string | null>(null);
+  const [profileForm, setProfileForm] = useState({
+    full_name: currentUser?.full_name || '',
+    phone: (currentUser as any)?.phone || currentUser?.mobile || '',
+    bio: userProfile?.bio || '',
+    city: userProfile?.city || '',
+    area: userProfile?.area || '',
+    photo_url: userProfile?.photo_url || '',
+  });
+
+  useEffect(() => {
+    setProfileForm({
+      full_name: currentUser?.full_name || '',
+      phone: (currentUser as any)?.phone || currentUser?.mobile || '',
+      bio: userProfile?.bio || '',
+      city: userProfile?.city || '',
+      area: userProfile?.area || '',
+      photo_url: userProfile?.photo_url || '',
+    });
+  }, [currentUser, userProfile]);
+  
+  const handleSaveProfile = async () => {
+    setIsSavingProfile(true);
+    setProfileSaveMessage(null);
+    setProfileSaveError(null);
+    try {
+      const result = await userService.updateProfile({
+        full_name: profileForm.full_name.trim(),
+        phone: profileForm.phone.trim() || null,
+        bio: profileForm.bio.trim() || null,
+        city: profileForm.city.trim() || null,
+        area: profileForm.area.trim() || null,
+        photo_url: profileForm.photo_url.trim() || null,
+      });
+      setCurrentUser((previous) => previous ? {
+        ...previous,
+        full_name: result.user.full_name,
+        mobile: result.user.phone,
+      } : previous);
+      setUserProfile(result.profile as any);
+      setProfileSaveMessage('Profile updated successfully.');
+      setIsProfileEditing(false);
+    } catch (error: any) {
+      setProfileSaveError(error.response?.data?.error?.message || 'Could not save your profile. Please try again.');
+    } finally {
+      setIsSavingProfile(false);
+    }
+  };
 
   // Fetch bookings from API
   const fetchBookings = useCallback(async () => {
@@ -250,6 +307,77 @@ export const UserDashboard: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {/* My Profile: view and edit account details */ }
+        <section className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 className="text-lg font-black text-slate-900">My Profile</h2>
+              <p className="text-sm text-slate-500">Manage your personal information and profile photo.</p>
+            </div>
+            {!isProfileEditing ? (
+              <button
+                type="button"
+                onClick={() => { setProfileSaveMessage(null); setProfileSaveError(null); setIsProfileEditing(true); }}
+                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700"
+              >
+                <Pencil className="w-4 h-4" /> Edit Profile
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => { setIsProfileEditing(false); setProfileSaveError(null); setProfileSaveMessage(null); }}
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                <X className="w-4 h-4" /> Cancel
+              </button>
+            )}
+          </div>
+
+          {profileSaveMessage && <p role="status" className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">{profileSaveMessage}</p>}
+          {profileSaveError && <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{profileSaveError}</p>}
+
+          {isProfileEditing ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <label className="text-sm font-semibold text-slate-700">Full Name
+                <input value={profileForm.full_name} onChange={(e) => setProfileForm((p) => ({ ...p, full_name: e.target.value }))} maxLength={100} required className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-blue-500" />
+              </label>
+              <label className="text-sm font-semibold text-slate-700">Mobile Number
+                <input value={profileForm.phone} onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))} maxLength={15} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-blue-500" />
+              </label>
+              <label className="text-sm font-semibold text-slate-700">City
+                <input value={profileForm.city} onChange={(e) => setProfileForm((p) => ({ ...p, city: e.target.value }))} maxLength={100} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-blue-500" />
+              </label>
+              <label className="text-sm font-semibold text-slate-700">Area / Locality
+                <input value={profileForm.area} onChange={(e) => setProfileForm((p) => ({ ...p, area: e.target.value }))} maxLength={100} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-blue-500" />
+              </label>
+              <label className="text-sm font-semibold text-slate-700 md:col-span-2">Profile Photo URL
+                <input type="url" value={profileForm.photo_url} onChange={(e) => setProfileForm((p) => ({ ...p, photo_url: e.target.value }))} placeholder="https://example.com/your-photo.jpg" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-blue-500" />
+                <span className="mt-1 block text-xs font-normal text-slate-500">Paste a publicly accessible image URL. Direct photo upload will be added after secure profile-photo storage is configured.</span>
+              </label>
+              <label className="text-sm font-semibold text-slate-700 md:col-span-2">About Me
+                <textarea value={profileForm.bio} onChange={(e) => setProfileForm((p) => ({ ...p, bio: e.target.value }))} maxLength={1000} rows={3} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-blue-500" />
+              </label>
+              <div className="md:col-span-2 flex justify-end">
+                <button type="button" disabled={isSavingProfile || !profileForm.full_name.trim()} onClick={handleSaveProfile} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
+                  {isSavingProfile ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                  {isSavingProfile ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div className="flex items-center gap-3 sm:col-span-2">
+                <img src={userProfile?.photo_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser?.full_name || 'User')}&background=eef2ff&color=4338ca`} alt="Profile" className="h-16 w-16 rounded-full object-cover border border-slate-200" />
+                <div><p className="font-bold text-slate-900">{currentUser?.full_name}</p><p className="text-slate-500">{currentUser?.email}</p></div>
+              </div>
+              <p><span className="font-semibold text-slate-500">Mobile:</span> {(currentUser as any)?.phone || currentUser?.mobile || 'Not added'}</p>
+              <p><span className="font-semibold text-slate-500">City:</span> {userProfile?.city || 'Not added'}</p>
+              <p><span className="font-semibold text-slate-500">Area:</span> {userProfile?.area || 'Not added'}</p>
+              <p className="sm:col-span-2"><span className="font-semibold text-slate-500">About Me:</span> {userProfile?.bio || 'No bio added yet.'}</p>
+            </div>
+          )}
+        </section>
 
         {/* Quick Stat Tiles */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
