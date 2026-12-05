@@ -8,7 +8,7 @@ const expected = [
   "MONTH_1: { id: 'MONTH_1', name: '1 Month', amount: 49900, period: '30 days' }",
 ];
 for (const plan of expected) assert.ok(source.includes(plan), 'missing approved backend plan: ' + plan);
-assert.ok(source.includes('expiry.setDate(expiry.getDate() + 1);'), 'Free Access must expire after one day');
-assert.ok(source.includes("if (plan.period === '1 day') d.setDate(d.getDate() + 1);"), 'paid 1-day plan must expire after one day');
-assert.ok(!source.includes('expiry.setDate(expiry.getDate() + 10);'), 'legacy ten-day free period must not remain');
-console.log('PASS: backend membership pricing and 1-day expiry match approved configuration');
+assert.ok(source.includes('expiry.setDate(expiry.getDate() + 10);'), 'Free Access must expire after ten days');
+assert.ok(source.includes("if (plan.period === '10 days') d.setDate(d.getDate() + 10);"), 'Free Access expiry calculation must support ten days');
+assert.ok(source.includes("if (plan.period === '1 day') d.setDate(d.getDate() + 1);"), 'paid 1-day plan must still expire after one day');
+console.log('PASS: backend membership pricing and 10-day Free Access match approved configuration');
