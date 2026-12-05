@@ -40,6 +40,7 @@ export const Header: React.FC = () => {
     activeRole,
     setActiveRole,
     setUserProfile,
+    userProfile,
     setAuthMode,
     apiMembership,
     fetchApiMembership,
@@ -62,24 +63,29 @@ export const Header: React.FC = () => {
     setHeaderPhotoFailed(false);
 
     if (isAuthenticated && currentUser?.id) {
-      userService.getProfile()
-        .then((profile) => {
-          if (cancelled) return;
-          setUserProfile(profile.profile as any);
-          setHeaderPhotoUrl(profile.profile?.photo_url || null);
-        })
-        .catch((error) => {
-          if (!cancelled) {
-            console.error('Failed to load header profile photo:', error);
-            setHeaderPhotoUrl(null);
-          }
-        });
+      // Prefer the shared profile state so saved photo changes appear immediately.
+      if (userProfile?.photo_url) {
+        setHeaderPhotoUrl(userProfile.photo_url);
+      } else {
+        userService.getProfile()
+          .then((profile) => {
+            if (cancelled) return;
+            setUserProfile(profile.profile as any);
+            setHeaderPhotoUrl(profile.profile?.photo_url || null);
+          })
+          .catch((error) => {
+            if (!cancelled) {
+              console.error('Failed to load header profile photo:', error);
+              setHeaderPhotoUrl(null);
+            }
+          });
+      }
     }
 
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, currentUser?.id, setUserProfile]);
+  }, [isAuthenticated, currentUser?.id, userProfile?.photo_url, setUserProfile]);
 
   const initials = (currentUser?.full_name || 'User')
     .trim()
