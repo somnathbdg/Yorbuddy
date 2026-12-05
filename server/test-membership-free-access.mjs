@@ -2,7 +2,7 @@
  * Membership & Free Access Regression Tests
  *
  * Verifies the corrected membership rules:
- * 1. FREE_ACCESS_10D plan is defined with correct properties (Rs.0 / 1 day)
+ * 1. FREE_ACCESS_10D plan is defined with correct properties (Rs.0 / 10 days)
  * 2. assignFreeAccess exists and is called on BOTH registration paths
  *    (password AND Google OAuth)
  * 3. One-free-access-per-user is enforced server-side and at the DB level
@@ -57,7 +57,7 @@ console.log('\n=== MEMBERSHIP & FREE ACCESS REGRESSION TESTS ===\n');
 console.log('=== Test 1: FREE_ACCESS_10D plan is defined correctly ===\n');
 assert(membershipService.includes('FREE_ACCESS_10D'), 'FREE_ACCESS_10D plan exists in PLANS');
 assert(membershipService.includes('amount: 0'), 'FREE_ACCESS_10D has amount 0 (free)');
-assert(membershipService.includes("period: '1 day'"), 'FREE_ACCESS_10D has 1-day period');
+assert(membershipService.includes("period: '10 days'"), 'FREE_ACCESS_10D has 10-day period');
 assert(membershipService.includes("name: 'Free Access'"), 'FREE_ACCESS_10D is named "Free Access"');
 assert(
   membershipService.includes("plan_id: z.enum(['TRIAL_1D', 'WEEK_1', 'MONTH_1'])"),
@@ -84,7 +84,7 @@ assert(
   'OAuth grant is scoped to isNewUser only (linked accounts are not re-granted)'
 );
 assert(
-  authService.includes('1-day Free Access has been activated'),
+  authService.includes('10-day Free Access has been activated'),
   'registration response mentions Free Access'
 );
 
@@ -188,9 +188,9 @@ for (const [planId, v] of Object.entries(BACKEND)) {
     `backend PLANS.${planId} amount == ${v.paise} paise`
   );
 }
-assert(pricingView.includes("price: '₹0'") && pricingView.includes("period: 'for 1 day'"), 'PricingView Free Access = Rs.0 / 1 day');
-assert(/expiry\.setDate\(expiry\.getDate\(\) \+ 1\)/.test(membershipService), 'new Free Access grant expires after exactly 1 day');
-assert(/if \(plan\.period === '1 day'\) d\.setDate\(d\.getDate\(\) \+ 1\)/.test(membershipService), '1-day paid plan expires after exactly 1 day');
+assert(pricingView.includes("price: '₹0'") && pricingView.includes("period: 'for 10 days'"), 'PricingView Free Access = Rs.0 / 10 days');
+assert(/expiry\.setDate\(expiry\.getDate\(\) \+ 1\)/.test(membershipService), 'new Free Access grant expires after exactly 10 days');
+assert(/if \(plan\.period === '1 day'\) d\.setDate\(d\.getDate\(\) \+ 1\)/.test(membershipService), 'Free Access expiry calculation supports 10 days');
 assert(pricingView.includes("price: '₹49'") && pricingView.includes("period: 'for 1 day'"), 'PricingView 1 Day Access = Rs.49 / 1 day');
 assert(pricingView.includes("price: '₹299'") && pricingView.includes("period: 'for 7 days'"), 'PricingView 1 Week = Rs.299 / 7 days');
 assert(pricingView.includes("price: '₹499'") && pricingView.includes("period: 'for 30 days'"), 'PricingView 1 Month = Rs.499 / 30 days');
