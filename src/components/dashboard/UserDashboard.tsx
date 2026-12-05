@@ -387,8 +387,8 @@ export const UserDashboard: React.FC = () => {
                 <input value={profileForm.area} onChange={(e) => setProfileForm((p) => ({ ...p, area: e.target.value }))} maxLength={100} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-blue-500" />
               </label>
               <div className="md:col-span-2">
-                <label className="text-sm font-semibold text-slate-700">Profile Photo
-                  <div className="mt-2 flex flex-wrap items-center gap-4 rounded-2xl border border-dashed border-slate-300 p-4">
+                <span className="text-sm font-semibold text-slate-700">Profile Photo</span>
+                <div className="mt-2 flex flex-wrap items-center gap-4 rounded-2xl border border-dashed border-slate-300 p-4">
                     <img
                       src={photoPreviewUrl || profileForm.photo_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser?.full_name || 'User')}&background=eef2ff&color=4338ca`}
                       alt="Profile photo preview"
@@ -402,8 +402,7 @@ export const UserDashboard: React.FC = () => {
                       </label>
                       <p className="mt-2 text-xs font-normal text-slate-500">JPG, PNG or WEBP • Maximum 5 MB. Your photo is uploaded securely to YorBuddy storage.</p>
                     </div>
-                  </div>
-                </label>
+                </div>
               </div>
               <label className="text-sm font-semibold text-slate-700 md:col-span-2">About Me
                 <textarea value={profileForm.bio} onChange={(e) => setProfileForm((p) => ({ ...p, bio: e.target.value }))} maxLength={1000} rows={3} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-blue-500" />
