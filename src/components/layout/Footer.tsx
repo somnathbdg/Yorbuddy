@@ -118,6 +118,14 @@ export const Footer: React.FC = () => {
                   My Dashboard
                 </button>
               </li>
+              <li><a href="/about" className={linkClass}>About YorBuddy</a></li>
+              <li><a href="/faq" className={linkClass}>FAQ</a></li>
+              <li><a href="/make-friends-in-india" className={linkClass}>Make Friends in India</a></li>
+              <li><a href="/activity-buddy" className={linkClass}>Activity Buddies</a></li>
+              <li><a href="/pune" className={linkClass}>Pune</a></li>
+              <li><a href="/bengaluru" className={linkClass}>Bengaluru</a></li>
+              <li><a href="/mumbai" className={linkClass}>Mumbai</a></li>
+              <li><a href="/delhi-ncr" className={linkClass}>Delhi NCR</a></li>
             </ul>
           </div>
 
@@ -145,6 +153,7 @@ export const Footer: React.FC = () => {
                   Community Guidelines
                 </button>
               </li>
+              <li><a href="/safety" className={linkClass}>Safety Guidelines</a></li>
             </ul>
           </div>
 
@@ -165,6 +174,7 @@ export const Footer: React.FC = () => {
                   </button>
                 </li>
               ))}
+              <li><a href="/contact" className={linkClass}>Contact</a></li>
               <li>
                 <a
                   href="mailto:support@yorbuddy.com"
