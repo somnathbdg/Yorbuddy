@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { authService } from '../../services/auth';
+import { userService } from '../../services/user';
 
 export const Header: React.FC = () => {
   const {
@@ -48,8 +49,45 @@ export const Header: React.FC = () => {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [headerPhotoUrl, setHeaderPhotoUrl] = useState<string | null>(null);
+  const [headerPhotoFailed, setHeaderPhotoFailed] = useState(false);
 
   const headerRef = useRef<HTMLElement>(null);
+
+  // Load the signed-in user's own profile photo; never use a shared stock portrait.
+  useEffect(() => {
+    let cancelled = false;
+
+    setHeaderPhotoUrl(null);
+    setHeaderPhotoFailed(false);
+
+    if (isAuthenticated && currentUser?.id) {
+      userService.getProfile()
+        .then((profile) => {
+          if (cancelled) return;
+          setUserProfile(profile.profile as any);
+          setHeaderPhotoUrl(profile.profile?.photo_url || null);
+        })
+        .catch((error) => {
+          if (!cancelled) {
+            console.error('Failed to load header profile photo:', error);
+            setHeaderPhotoUrl(null);
+          }
+        });
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, currentUser?.id, setUserProfile]);
+
+  const initials = (currentUser?.full_name || 'User')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('');
 
   // Scroll-based shadow intensification
   useEffect(() => {
@@ -57,7 +95,7 @@ export const Header: React.FC = () => {
       setIsScrolled(window.scrollY > 10);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll(); // initial check
+    handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -132,8 +170,6 @@ export const Header: React.FC = () => {
   };
 
   const isLoggedIn = isAuthenticated && !!currentUser;
-
-  // Admin UI: show Admin badge + hide membership/user-specific options
   const isAdmin = isAuthenticated && currentUser?.role === 'admin';
 
   return (
@@ -350,11 +386,22 @@ export const Header: React.FC = () => {
                       : 'border-slate-200/80 hover:border-slate-300'
                   }`}
                 >
-                  <img
-                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80"
-                    alt="Profile"
-                    className={`w-7 h-7 rounded-full object-cover ${isAdmin ? 'ring-2 ring-amber-400' : 'ring-2 ring-blue-500/30'}`}
-                  />
+                  {headerPhotoUrl && !headerPhotoFailed ? (
+                    <img
+                      src={headerPhotoUrl}
+                      alt={`${currentUser.full_name}'s profile`}
+                      referrerPolicy="no-referrer"
+                      onError={() => setHeaderPhotoFailed(true)}
+                      className={`w-7 h-7 rounded-full object-cover ${isAdmin ? 'ring-2 ring-amber-400' : 'ring-2 ring-blue-500/30'}`}
+                    />
+                  ) : (
+                    <span
+                      aria-label={`${currentUser.full_name}'s initials`}
+                      className={`w-7 h-7 rounded-full flex items-center justify-center bg-gradient-to-br from-blue-600 to-purple-600 text-white text-[10px] font-bold ${isAdmin ? 'ring-2 ring-amber-400' : 'ring-2 ring-blue-500/30'}`}
+                    >
+                      {initials}
+                    </span>
+                  )}
                   <span className="text-xs font-bold text-slate-800 max-w-[90px] truncate">
                     {currentUser.full_name.split(' ')[0]}
                   </span>
