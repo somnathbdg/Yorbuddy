@@ -309,7 +309,7 @@ export const UserDashboard: React.FC = () => {
         </div>
 
         {/* My Profile: view and edit account details */ }
-        <section className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs">
+        <section id="my-profile-panel" className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
               <h2 className="text-lg font-black text-slate-900">My Profile</h2>
