@@ -173,7 +173,6 @@ export const Header: React.FC = () => {
   const isAdmin = isAuthenticated && currentUser?.role === 'admin';
 
   return (
-  return (
     /*
      * Floating glass navbar.
      *
