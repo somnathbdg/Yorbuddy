@@ -95,7 +95,8 @@ function calculateExpiry(planId: PlanId, start: Date): Date | null {
   const plan = PLANS[planId];
   if (!plan) return null;
   const d = new Date(start);
-  if (plan.period === '10 days') d.setDate(d.getDate() + 10);\n  else if (plan.period === '1 day') d.setDate(d.getDate() + 1);
+  if (plan.period === '10 days') d.setDate(d.getDate() + 10);
+  else if (plan.period === '1 day') d.setDate(d.getDate() + 1);
   else if (plan.period === '7 days') d.setDate(d.getDate() + 7);
   else if (plan.period === '30 days') d.setDate(d.getDate() + 30);
   return d;
