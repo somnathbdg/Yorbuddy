@@ -47,6 +47,7 @@ jobs:
       - run: npm install
       - run: npm run typecheck
       - run: npm run test:ai-friend-registration
+      - run: npm run test:registration-compensation
       - run: npm run test:membership-pricing
       - run: npm run test:ai-friend
       - run: npm run test:suspension

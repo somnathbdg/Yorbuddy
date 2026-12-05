@@ -13,7 +13,8 @@
     "test:ai-friend-registration": "tsx --test test-ai-friend-registration.test.ts",
     "test:membership-pricing": "node test-membership-pricing.mjs",
     "test:suspension": "tsx --test test/account-suspension-auth.test.ts",
-    "test:ai-friend": "tsx --test test-ai-friend-subscription.test.ts"
+    "test:ai-friend": "tsx --test test-ai-friend-subscription.test.ts",
+    "test:registration-compensation": "tsx --test test-registration-compensation.test.ts"
   },
   "dependencies": {
     "@sendgrid/mail": "^8.1.4",
