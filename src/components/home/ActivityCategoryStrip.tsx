@@ -86,9 +86,9 @@ export const ActivityCategoryStrip: React.FC = () => {
         </Reveal>
 
         {/* Activity cards — horizontal scroll on mobile, 10-up grid on desktop */}
-        <div className="flex overflow-x-auto pb-6 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-10 sm:gap-4 sm:overflow-visible sm:pb-0">
+        <div className="flex gap-3 sm:gap-4 overflow-x-auto pb-6 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-2 snap-x snap-mandatory">
           {categories.map((cat, index) => (
-            <Reveal key={cat.slug} delay={index * 0.05} className="flex-shrink-0 w-[104px] sm:w-auto sm:min-w-0">
+            <Reveal key={cat.slug} delay={index * 0.05} className="flex-shrink-0 w-[128px] sm:w-[148px] lg:w-[156px] snap-start">
               <TiltCard intensity={9} lift={10} className="h-full">
                 <button
                   onClick={() => handleCategoryClick(cat.slug)}
