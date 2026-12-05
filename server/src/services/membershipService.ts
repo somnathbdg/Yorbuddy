@@ -22,7 +22,7 @@ function getRazorpay(): any {
 
 // ========== Pricing Plans ==========
 // FINAL PRICING (authoritative — frontend mirrors these values):
-// FREE_ACCESS_10D (legacy ID): ₹0 (0 paise), 1 day — auto-assigned once per account, NOT purchasable (legacy plan ID retained)
+// FREE_ACCESS_10D: ₹0 (0 paise), 10 days — auto-assigned once per new account, NOT purchasable (legacy plan ID retained)
 // TRIAL_1D: ₹49 (4900 paise), 1 day, Razorpay required — PAID and REPEATABLE
 // WEEK_1: ₹299 (29900 paise), 7 days — PAID and REPEATABLE
 // MONTH_1: ₹499 (49900 paise), 30 days — PAID and REPEATABLE
@@ -34,7 +34,7 @@ function getRazorpay(): any {
 // but historical records are preserved.
 
 const PLANS = {
-  FREE_ACCESS_10D: { id: 'FREE_ACCESS_10D', name: 'Free Access', amount: 0, period: '1 day' },
+  FREE_ACCESS_10D: { id: 'FREE_ACCESS_10D', name: 'Free Access', amount: 0, period: '10 days' },
   TRIAL_1D: { id: 'TRIAL_1D', name: '1 Day Access', amount: 4900, period: '1 day' },
   WEEK_1: { id: 'WEEK_1', name: '1 Week', amount: 29900, period: '7 days' },
   MONTH_1: { id: 'MONTH_1', name: '1 Month', amount: 49900, period: '30 days' },
@@ -76,7 +76,7 @@ type PlanId = keyof typeof PLANS;
 // ========== Validation Schemas ==========
 
 // Only these plans can be purchased via create-order.
-// FREE_ACCESS_10D (legacy identifier) is auto-assigned on registration for 1 day and cannot be purchased.
+// FREE_ACCESS_10D is auto-assigned on registration for 10 days and cannot be purchased.
 const createOrderSchema = z.object({
   plan_id: z.enum(['TRIAL_1D', 'WEEK_1', 'MONTH_1']),
 }).strict();
@@ -95,7 +95,7 @@ function calculateExpiry(planId: PlanId, start: Date): Date | null {
   const plan = PLANS[planId];
   if (!plan) return null;
   const d = new Date(start);
-  if (plan.period === '1 day') d.setDate(d.getDate() + 1);
+  if (plan.period === '10 days') d.setDate(d.getDate() + 10);\n  else if (plan.period === '1 day') d.setDate(d.getDate() + 1);
   else if (plan.period === '7 days') d.setDate(d.getDate() + 7);
   else if (plan.period === '30 days') d.setDate(d.getDate() + 30);
   return d;
@@ -104,7 +104,7 @@ function calculateExpiry(planId: PlanId, start: Date): Date | null {
 // ========== Controllers ==========
 
 /**
- * Assign 1-day Free Access to a user.
+ * Assign 10-day Free Access to a new user.
  *
  * Called on registration (password and Google OAuth).
  *
@@ -132,7 +132,7 @@ export async function assignFreeAccess(supabase: any, userId: string): Promise<v
   // Create free access membership
   const start = new Date();
   const expiry = new Date(start);
-  expiry.setDate(expiry.getDate() + 1);
+  expiry.setDate(expiry.getDate() + 10);
 
   // Insert with a unique-violation guard.
   //
@@ -142,7 +142,7 @@ export async function assignFreeAccess(supabase: any, userId: string): Promise<v
   // insert keeps this function working both before and after the migration:
   //
   //   - Before migration 014: the existence check above is the only guard.
-  //     Behavior is identical to the previous implementation.
+  //     The grant remains one-time per account; only its duration is ten days.
   //   - After migration 014: the partial unique index
   //     idx_memberships_one_free_access makes the insert race-safe. A
   //     concurrent registration loses with 23505 and returns quietly.
